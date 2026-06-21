@@ -4,14 +4,17 @@
 
 ## 功能特点
 
-- 📡 **多源聚合**: 从7个权威AI信息源抓取
+- 📡 **多源聚合**: 从9个权威AI信息源抓取
   - **一级来源**（权威科技媒体）: TechCrunch AI、The Verge AI、MIT Technology Review、Wired AI、Ars Technica、VentureBeat AI
-  - **二级来源**（社区讨论）: Hacker News
+  - **二级来源**（官方博客）: AI News (Google)、OpenAI Blog
+  - **三级来源**（社区讨论）: Hacker News
 - ⏰ **智能过滤**: 只保留最近24小时的文章
 - 🔗 **智能去重**: 基于链接和标题相似度去重，优先保留权威来源
 - ⏰ **定时任务**: 支持每天早上9点自动生成日报
 - 📊 **统计分析**: 展示来源分布和文章数量
 - 📝 **Markdown输出**: 生成美观易读的日报格式
+- 🔄 **重试机制**: 指数退避重试，提高抓取成功率
+- 📝 **结构化日志**: 清晰的时间戳和进度显示
 
 ## 快速开始
 
@@ -136,6 +139,8 @@ TechCrunch 的 RSS 有时会因为以下原因失败：
 | Wired AI | 权威媒体 | 知名科技杂志 |
 | Ars Technica | 权威媒体 | 技术深度报道 |
 | VentureBeat AI | 行业媒体 | 专注AI和企业技术 |
+| AI News (Google) | 官方博客 | Google AI官方动态 |
+| OpenAI Blog | 官方博客 | OpenAI官方博客 |
 | Hacker News | 社区讨论 | Y Combinator旗下技术社区 |
 
 ## 技术栈
@@ -146,6 +151,8 @@ TechCrunch 的 RSS 有时会因为以下原因失败：
 - **dayjs**: 日期处理
 - **fs-extra**: 文件操作
 - **node-cron**: 定时任务
+- **自定义重试机制**: 指数退避重试
+- **结构化日志**: 清晰的时间戳和进度显示
 
 ## 项目结构
 

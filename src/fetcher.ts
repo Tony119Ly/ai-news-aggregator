@@ -4,11 +4,13 @@
 import RSSParser from 'rss-parser';
 import type { RSSSource, FetchResult, Article } from './types.js';
 import { REQUEST_TIMEOUT } from './config.js';
+import { withRetry } from './retry.js';
+import { logger } from './logger.js';
 
 const parser = new RSSParser({
   timeout: REQUEST_TIMEOUT,
   headers: {
-    'User-Agent': 'AI-News-Aggregator/1.0'
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
   }
 });
 
@@ -17,9 +19,12 @@ const parser = new RSSParser({
  */
 async function fetchSingleSource(source: RSSSource): Promise<FetchResult> {
   try {
-    console.log(`📡 正在抓取: ${source.name}...`);
+    logger.info(`正在抓取: ${source.name}...`);
 
-    const feed = await parser.parseURL(source.url);
+    const feed = await withRetry(
+      () => parser.parseURL(source.url),
+      { maxRetries: 2, baseDelay: 2000 }
+    );
 
     const articles: Article[] = feed.items.map(item => ({
       title: item.title || '无标题',
@@ -30,7 +35,7 @@ async function fetchSingleSource(source: RSSSource): Promise<FetchResult> {
       sourceUrl: source.url
     }));
 
-    console.log(`✅ ${source.name}: 获取 ${articles.length} 篇文章`);
+    logger.success(`${source.name}: 获取 ${articles.length} 篇文章`);
 
     return {
       source: source.name,
@@ -39,7 +44,7 @@ async function fetchSingleSource(source: RSSSource): Promise<FetchResult> {
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`❌ ${source.name}: 抓取失败 - ${errorMessage}`);
+    logger.error(`${source.name}: 抓取失败 - ${errorMessage}`);
 
     return {
       source: source.name,
@@ -54,7 +59,7 @@ async function fetchSingleSource(source: RSSSource): Promise<FetchResult> {
  * 并发抓取所有RSS源
  */
 export async function fetchAllSources(sources: RSSSource[]): Promise<FetchResult[]> {
-  console.log(`\n🚀 开始抓取 ${sources.length} 个RSS源...\n`);
+  logger.info(`开始抓取 ${sources.length} 个RSS源...`);
 
   const results = await Promise.allSettled(
     sources.map(source => fetchSingleSource(source))

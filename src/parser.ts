@@ -3,10 +3,11 @@
  */
 import dayjs from 'dayjs';
 import type { Article, FetchResult } from './types.js';
+import { logger } from './logger.js';
 
 /**
  * 来源权威性优先级（数字越小越权威）
- * 科技媒体 > 行业媒体 > 社区讨论
+ * 科技媒体 > 官方博客 > 行业媒体 > 社区讨论
  */
 const SOURCE_PRIORITY: Record<string, number> = {
   'TechCrunch AI': 1,
@@ -15,7 +16,9 @@ const SOURCE_PRIORITY: Record<string, number> = {
   'Wired AI': 4,
   'Ars Technica': 5,
   'VentureBeat AI': 6,
-  'Hacker News': 7
+  'AI News (Google)': 7,
+  'OpenAI Blog': 8,
+  'Hacker News': 9
 };
 
 /**
@@ -138,19 +141,19 @@ export function processArticles(
 ): Article[] {
   // 1. 提取所有文章
   const allArticles = extractArticles(results);
-  console.log(`\n📊 共获取 ${allArticles.length} 篇文章`);
+  logger.info(`共获取 ${allArticles.length} 篇文章`);
 
   // 2. 过滤最近N小时
   const recentArticles = filterRecentArticles(allArticles, hours);
-  console.log(`⏰ 过滤最近 ${hours} 小时: ${recentArticles.length} 篇`);
+  logger.info(`过滤最近 ${hours} 小时: ${recentArticles.length} 篇`);
 
   // 3. 去重
   const uniqueArticles = deduplicateArticles(recentArticles);
-  console.log(`🔗 去重后: ${uniqueArticles.length} 篇`);
+  logger.info(`去重后: ${uniqueArticles.length} 篇`);
 
   // 4. 排序
   const sortedArticles = sortByDate(uniqueArticles);
-  console.log(`📅 按时间倒序排列完成\n`);
+  logger.info(`按时间倒序排列完成`);
 
   return sortedArticles;
 }

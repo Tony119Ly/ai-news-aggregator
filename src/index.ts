@@ -9,6 +9,7 @@ import { processArticles } from './parser.js';
 import { generateDailyReport } from './generator.js';
 import { startScheduler } from './scheduler.js';
 import { RSS_SOURCES, DEFAULT_OUTPUT_DIR, DEFAULT_HOURS } from './config.js';
+import { logger } from './logger.js';
 
 /**
  * 一次性生成日报
@@ -28,12 +29,12 @@ async function generateOnce() {
 
     // 3. 检查是否有文章
     if (articles.length === 0) {
-      console.log('⚠️  最近24小时内没有找到文章，日报将不会生成。');
+      logger.warn('最近24小时内没有找到文章，日报将不会生成。');
       return;
     }
 
     // 4. 生成Markdown日报
-    console.log('📝 正在生成Markdown日报...');
+    logger.info('正在生成Markdown日报...');
     const markdown = generateDailyReport(articles);
 
     // 5. 确保输出目录存在
@@ -48,15 +49,15 @@ async function generateOnce() {
     // 7. 写入文件
     await fs.writeFile(filepath, markdown, 'utf-8');
 
-    console.log('✅ 日报生成成功！');
+    logger.success('日报生成成功！');
     console.log('');
-    console.log(`📁 文件路径: ${filepath}`);
-    console.log(`📊 文章数量: ${articles.length} 篇`);
-    console.log(`📡 信息来源: ${new Set(articles.map(a => a.source)).size} 个`);
+    logger.info(`文件路径: ${filepath}`);
+    logger.info(`文章数量: ${articles.length} 篇`);
+    logger.info(`信息来源: ${new Set(articles.map(a => a.source)).size} 个`);
     console.log('');
 
     // 8. 显示抓取统计
-    console.log('📈 抓取统计:');
+    logger.info('抓取统计:');
     fetchResults.forEach(result => {
       const status = result.success ? '✅' : '❌';
       const count = result.success ? result.articles.length : 0;
@@ -64,7 +65,7 @@ async function generateOnce() {
     });
 
   } catch (error) {
-    console.error('\n❌ 程序执行出错:', error);
+    logger.error('程序执行出错:', error);
     process.exit(1);
   }
 }

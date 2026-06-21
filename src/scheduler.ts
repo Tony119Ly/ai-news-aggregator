@@ -9,6 +9,7 @@ import { RSS_SOURCES, DEFAULT_OUTPUT_DIR, DEFAULT_HOURS } from './config.js';
 import fs from 'fs-extra';
 import path from 'path';
 import dayjs from 'dayjs';
+import { logger } from './logger.js';
 
 /**
  * 执行日报生成任务
@@ -16,7 +17,7 @@ import dayjs from 'dayjs';
 async function generateReport() {
   const startTime = new Date();
   console.log('\n' + '='.repeat(60));
-  console.log(`🕐 定时任务触发 - ${dayjs(startTime).format('YYYY-MM-DD HH:mm:ss')}`);
+  logger.info(`定时任务触发 - ${dayjs(startTime).format('YYYY-MM-DD HH:mm:ss')}`);
   console.log('='.repeat(60) + '\n');
 
   try {
@@ -28,12 +29,12 @@ async function generateReport() {
 
     // 3. 检查是否有文章
     if (articles.length === 0) {
-      console.log('⚠️  最近24小时内没有找到文章，日报将不会生成。');
+      logger.warn('最近24小时内没有找到文章，日报将不会生成。');
       return;
     }
 
     // 4. 生成Markdown日报
-    console.log('📝 正在生成Markdown日报...');
+    logger.info('正在生成Markdown日报...');
     const markdown = generateDailyReport(articles);
 
     // 5. 确保输出目录存在
@@ -48,13 +49,13 @@ async function generateReport() {
     // 7. 写入文件
     await fs.writeFile(filepath, markdown, 'utf-8');
 
-    console.log('✅ 定时任务完成！');
-    console.log(`📁 文件路径: ${filepath}`);
-    console.log(`📊 文章数量: ${articles.length} 篇`);
-    console.log(`📡 信息来源: ${new Set(articles.map(a => a.source)).size} 个`);
+    logger.success('定时任务完成！');
+    logger.info(`文件路径: ${filepath}`);
+    logger.info(`文章数量: ${articles.length} 篇`);
+    logger.info(`信息来源: ${new Set(articles.map(a => a.source)).size} 个`);
 
   } catch (error) {
-    console.error('\n❌ 定时任务执行出错:', error);
+    logger.error('定时任务执行出错:', error);
   }
 }
 
@@ -66,8 +67,8 @@ export function startScheduler() {
   console.log('║           ⏰ AI新闻聚合器 - 定时任务模式               ║');
   console.log('╚═══════════════════════════════════════════════════════════╝');
   console.log('');
-  console.log('📅 定时任务已启动：每天早上 9:00 自动生成日报');
-  console.log('💡 按 Ctrl+C 停止程序');
+  logger.info('定时任务已启动：每天早上 9:00 自动生成日报');
+  logger.info('按 Ctrl+C 停止程序');
   console.log('');
 
   // 设置定时任务：每天早上9点执行
@@ -79,6 +80,6 @@ export function startScheduler() {
   });
 
   // 立即执行一次（可选）
-  console.log('🚀 立即执行一次日报生成...\n');
+  logger.info('立即执行一次日报生成...\n');
   generateReport();
 }
