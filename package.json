@@ -1,0 +1,26 @@
+{
+  "name": "ai-news-aggregator",
+  "version": "1.0.0",
+  "description": "AI新闻聚合CLI工具 - 自动抓取RSS源生成日报",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "schedule": "tsx src/index.ts --schedule"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.105.0",
+    "dayjs": "^1.11.10",
+    "dotenv": "^17.4.2",
+    "fs-extra": "^11.2.0",
+    "node-cron": "^4.4.1",
+    "rss-parser": "^3.13.0"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^20.11.5",
+    "@types/node-cron": "^3.0.11",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}
