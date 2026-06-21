@@ -35,7 +35,18 @@ export const RSS_SOURCES: RSSSource[] = [
     url: 'https://venturebeat.com/category/ai/feed/',
     parser: 'rss'
   },
-  // 二级来源：社区讨论
+  // 二级来源：行业媒体
+  {
+    name: 'AI News (Google)',
+    url: 'https://blog.google/technology/ai/rss/',
+    parser: 'rss'
+  },
+  {
+    name: 'OpenAI Blog',
+    url: 'https://openai.com/blog/rss/',
+    parser: 'rss'
+  },
+  // 三级来源：社区讨论
   {
     name: 'Hacker News',
     url: 'https://hnrss.org/newest?q=AI&count=30',
